@@ -1,0 +1,31 @@
+name: Hail Money guarded Hosting deploy
+on:
+  push:
+    branches: [hm-hosting-deploy]
+    paths:
+      - scripts/hm-hosting-deploy.py
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: hail-money-production-hosting
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/153623806900/locations/global/workloadIdentityPools/hm-github-hosting/providers/github
+          service_account: hm-hosting-deploy@hailmoneymap.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+      - name: Check Hosting authorization and deploy guarded patch
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $GOOGLE_OAUTH_ACCESS_TOKEN" 'https://firebasehosting.googleapis.com/v1beta1/sites/hailmoneymap/releases?pageSize=1' >/dev/null
+          python3 scripts/hm-hosting-deploy.py
