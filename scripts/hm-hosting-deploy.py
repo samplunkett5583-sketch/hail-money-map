@@ -94,3 +94,5 @@ for i in range(5):
     time.sleep(3)
 else:
     raise SystemExit('RELEASED, but public HTML verification is pending. Check Firebase Hosting before retrying.')
+
+# Run the approved Hosting-only tablet layout deployment with its existing release and manifest guards.
